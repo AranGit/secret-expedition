@@ -1,0 +1,282 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import { useRouter } from 'next/navigation';
+import { getPusherClient } from '@/lib/pusher';
+import { getBroadcastSync } from '@/lib/broadcastSync';
+import { getRoomChannelName, SYNC_EVENTS } from '@/lib/constants';
+import type { Role } from '@/lib/types';
+
+export default function Home() {
+  const router = useRouter();
+  const [roomId, setRoomId] = useState('');
+  const [activeRoomId, setActiveRoomId] = useState<string | null>(null);
+  
+  const [occupiedRoles, setOccupiedRoles] = useState<Role[]>([]);
+  const [currentRole, setCurrentRole] = useState<Role | 'spectator'>('spectator');
+  
+  const [isConnecting, setIsConnecting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  
+  const channelRef = useRef<any>(null);
+  const isStartingGame = useRef(false);
+
+  const generateRoom = () => {
+    const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+    setRoomId(code);
+    setActiveRoomId(code);
+    setError(null);
+  };
+
+  const joinRoom = () => {
+    if (roomId.length >= 3) {
+      setActiveRoomId(roomId.toUpperCase());
+      setError(null);
+    }
+  };
+
+  // Main Connection Effect
+  useEffect(() => {
+    if (!activeRoomId) {
+      setOccupiedRoles([]);
+      return;
+    }
+
+    setIsConnecting(true);
+    setError(null);
+    
+    // Connect with currently selected role
+    const pusher = getPusherClient(currentRole);
+    if (!pusher) {
+      setIsConnecting(false);
+      setError("Pusher configuration missing.");
+      return;
+    }
+
+    const channelName = getRoomChannelName(activeRoomId);
+    
+    if (channelRef.current) {
+      pusher.unsubscribe(channelRef.current.name);
+    }
+
+    const channel = pusher.subscribe(channelName);
+    channelRef.current = channel;
+
+    const updateOccupiedRoles = () => {
+      const roles: Role[] = [];
+      const presenceChannel = channel as any;
+      if (presenceChannel.members) {
+        presenceChannel.members.each((member: any) => {
+          if (member.info?.role && member.info.role !== 'spectator') {
+            roles.push(member.info.role as Role);
+          }
+        });
+      }
+      setOccupiedRoles([...new Set(roles)]);
+    };
+
+    channel.bind('pusher:subscription_succeeded', () => {
+      setIsConnecting(false);
+      updateOccupiedRoles();
+    });
+
+    channel.bind('pusher:subscription_error', (status: any) => {
+      setIsConnecting(false);
+      setError(`Failed to join: ${status.error || 'Connection refused'}`);
+    });
+
+    channel.bind('pusher:member_added', updateOccupiedRoles);
+    channel.bind('pusher:member_removed', updateOccupiedRoles);
+
+    // Listen for Start Game broadcast
+    channel.bind(SYNC_EVENTS.START_GAME, () => {
+      // If we have a real role, launch the game
+      if (currentRole !== 'spectator') {
+        isStartingGame.current = true;
+        router.push(`/game?role=${currentRole}&room=${activeRoomId}`);
+      }
+    });
+
+    // Broadcast fallback for start game
+    const sync = getBroadcastSync(channelName);
+    const handleStartGame = () => {
+       if (currentRole !== 'spectator') {
+         isStartingGame.current = true;
+         router.push(`/game?role=${currentRole}&room=${activeRoomId}`);
+       }
+    };
+    sync.on(SYNC_EVENTS.START_GAME, handleStartGame);
+
+    return () => {
+      if (pusher && !isStartingGame.current) pusher.unsubscribe(channelName);
+      sync.off(SYNC_EVENTS.START_GAME, handleStartGame);
+      channelRef.current = null;
+    };
+  }, [activeRoomId, currentRole, router]);
+
+  const selectRole = (role: Role) => {
+    if (activeRoomId && !occupiedRoles.includes(role)) {
+      // Become this role directly (triggers re-connect)
+      setCurrentRole(role);
+    }
+  };
+
+  const cancelRole = () => {
+    setCurrentRole('spectator');
+  };
+
+  const startGame = () => {
+    if (currentRole !== 'leader') return;
+    
+    isStartingGame.current = true;
+    
+    const pusher = getPusherClient(currentRole);
+    if (pusher && channelRef.current) {
+      channelRef.current.trigger(SYNC_EVENTS.START_GAME, {});
+    } else {
+      const sync = getBroadcastSync(getRoomChannelName(activeRoomId!));
+      sync.trigger(SYNC_EVENTS.START_GAME, {});
+    }
+    
+    // Start locally too
+    router.push(`/game?role=leader&room=${activeRoomId}`);
+  };
+
+  const isRoleTaken = (role: Role) => occupiedRoles.includes(role) && currentRole !== role;
+  
+  // Commander can start ONLY if they are the leader, and at least one other person is ready (i.e. occupiedRoles > 1)
+  const canStart = currentRole === 'leader' && occupiedRoles.length > 1;
+
+  return (
+    <div className="landing-container">
+      <div className="landing-bg-effect" />
+      <h1 className="landing-title">Secret Expedition</h1>
+      <p className="landing-subtitle">Asymmetric Co-op • Strategy & Communications</p>
+
+      <div className="lobby-container">
+        <div className="lobby-section">
+          <div className="lobby-header">
+            <h2 className="lobby-title">Session Setup</h2>
+            <p className="lobby-desc">Create a new expedition or join an existing operation</p>
+          </div>
+
+          <div className="room-actions">
+            <input
+              type="text"
+              className="input-room-code"
+              placeholder="Enter Room Code"
+              value={roomId}
+              onChange={(e) => setRoomId(e.target.value.toUpperCase())}
+              maxLength={8}
+              disabled={!!activeRoomId}
+            />
+            
+            {!activeRoomId ? (
+              <>
+                <button 
+                  className="btn-lobby btn-lobby-primary" 
+                  onClick={joinRoom} 
+                  disabled={roomId.length < 3 || isConnecting}
+                >
+                  Join Room
+                </button>
+                <button className="btn-lobby" onClick={generateRoom} disabled={isConnecting}>
+                  Create New
+                </button>
+              </>
+            ) : (
+              <button className="btn-lobby" onClick={() => { setActiveRoomId(null); setCurrentRole('spectator'); }}>
+                Leave Room
+              </button>
+            )}
+          </div>
+
+          {error && (
+            <div className="signal-warning">
+              <span className="warning-static">⚠</span>
+              <span className="warning-text">{error}</span>
+            </div>
+          )}
+
+          {activeRoomId && !error && (
+            <div className="room-status">
+              <span className={`status-dot ${isConnecting ? '' : 'status-dot-active'}`} />
+              <span>
+                {isConnecting ? 'Establishing Connection...' : `Connected to Room: ${activeRoomId} | Members: ${occupiedRoles.length}`}
+              </span>
+            </div>
+          )}
+        </div>
+
+        <div className={`role-cards transition-opacity duration-500 ${!activeRoomId || isConnecting ? 'opacity-30 pointer-events-none' : 'opacity-100'}`}>
+          {/* Leader Card */}
+          <div className={`role-card role-card-leader ${isRoleTaken('leader') ? 'role-card-disabled' : ''} ${currentRole === 'leader' ? 'role-card-selected' : ''}`}>
+            {isRoleTaken('leader') && <span className="role-card-taken-badge">Occupied</span>}
+            <span className="card-icon">🛡️</span>
+            <span className="card-role-name">Commander</span>
+            <p className="card-description">
+              You move the team but see nothing. Rely on your Specialists to guide you safely.
+            </p>
+            {currentRole === 'leader' ? (
+              <button className="btn-role-action btn-cancel" onClick={cancelRole}>Cancel</button>
+            ) : (
+              <button className="btn-role-action btn-select-leader" onClick={() => selectRole('leader')} disabled={isRoleTaken('leader')}>Claim Role</button>
+            )}
+          </div>
+
+          {/* Scout Card */}
+          <div className={`role-card role-card-scout ${isRoleTaken('scout') ? 'role-card-disabled' : ''} ${currentRole === 'scout' ? 'role-card-selected' : ''}`}>
+            {isRoleTaken('scout') && <span className="role-card-taken-badge">Occupied</span>}
+            <span className="card-icon">👁️</span>
+            <span className="card-role-name">Scout</span>
+            <p className="card-description">
+              You see the hazards lurking in the maze. Signal the Leader before it&#39;s too late.
+            </p>
+            {currentRole === 'scout' ? (
+              <button className="btn-role-action btn-cancel" onClick={cancelRole}>Cancel</button>
+            ) : (
+              <button className="btn-role-action btn-select-scout" onClick={() => selectRole('scout')} disabled={isRoleTaken('scout')}>Claim Role</button>
+            )}
+          </div>
+
+          {/* Hoarder Card */}
+          <div className={`role-card role-card-hoarder ${isRoleTaken('hoarder') ? 'role-card-disabled' : ''} ${currentRole === 'hoarder' ? 'role-card-selected' : ''}`}>
+            {isRoleTaken('hoarder') && <span className="role-card-taken-badge">Occupied</span>}
+            <span className="card-icon">🧭</span>
+            <span className="card-role-name">Hoarder</span>
+            <p className="card-description">
+              You see the hidden supply caches. Guide the team to resupply before oxygen runs out.
+            </p>
+            {currentRole === 'hoarder' ? (
+              <button className="btn-role-action btn-cancel" onClick={cancelRole}>Cancel</button>
+            ) : (
+              <button className="btn-role-action btn-select-hoarder" onClick={() => selectRole('hoarder')} disabled={isRoleTaken('hoarder')}>Claim Role</button>
+            )}
+          </div>
+        </div>
+
+        {/* Start Game Controls */}
+        {currentRole === 'leader' && (
+           <div className="host-controls">
+             <button 
+               className={`btn-start-game ${canStart ? 'ready' : ''}`}
+               onClick={startGame}
+               disabled={!canStart}
+             >
+               {canStart ? 'Missions Go! 🚀' : 'Waiting for Specialists...'}
+             </button>
+           </div>
+        )}
+
+        {currentRole !== 'leader' && currentRole !== 'spectator' && (
+           <div className="host-controls">
+             <div className="ready-status">
+               <span className="ready-icon">✓</span>
+               Ready! Waiting for Commander...
+             </div>
+           </div>
+        )}
+      </div>
+    </div>
+  );
+}
