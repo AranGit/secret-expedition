@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getPusherClient } from '@/lib/pusher';
 import { getBroadcastSync } from '@/lib/broadcastSync';
@@ -164,6 +165,15 @@ export default function Home() {
       <div className="landing-bg-effect" />
       <h1 className="landing-title">Secret Expedition</h1>
       <p className="landing-subtitle">Asymmetric Co-op • Strategy & Communications</p>
+
+      <div className="flex justify-center mt-6 mb-2 relative z-10">
+        <Link 
+          href="/tutorial" 
+          className="px-6 py-2 border border-cyan-500/30 bg-black/40 text-cyan-400 text-xs sm:text-sm tracking-widest uppercase hover:bg-cyan-500/10 transition-colors shadow-[0_0_10px_rgba(0,229,255,0.05)] rounded flex items-center gap-2"
+        >
+          <span className="text-lg">📖</span> Mission Briefing
+        </Link>
+      </div>
 
       <div className="lobby-container">
         <div className="lobby-section">

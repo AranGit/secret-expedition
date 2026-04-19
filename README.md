@@ -87,12 +87,18 @@ src/
 
 - **Action Points (AP)**: 10 per turn. 
   - **Move**: 2 AP
-  - **Signal (Ping)**: 1 AP
-  - **Decrypt Signal**: 1 AP
+  - **Social Signal (Ping)**: 0 AP (Free communication: "Roger!", "Wait..")
+  - **Tactical Signal (Ping)**: 1 AP (Role-specific Intel: "Danger", "Loot")
+  - **Decrypt Signal**: 1 AP (Required if global signal strength falls below 85%)
   - **Deep Scan**: 3 AP
-- **Resources**:
-  - **Oxygen**: Depletes by 2 every time the Commander moves. Game Over if 0.
-  - **Morale**: Drops when encountering active hazards (traps). Restored by picking up supplies.
+- **Resources & Psychological Stress**:
+  - **Oxygen**: Depletes by 2 every time the Commander moves. Game Over if 0. 
+    - *Panic Breathing*: If Morale hits 0, Oxygen depletion permanently doubles to 4 per step until Morale is restored.
+  - **Morale**: Drops when encountering active hazards. Restored by picking up supplies.
+    - *AP Penalty*: If Morale is critically low (≤ 20), End Turn max recovery is penalized to 7 AP instead of 10 AP.
   - **Supplies**: Stashes found randomly across the map.
-- **Signal Mechanics**: Specialists drop Encrypted QUICK SIGNALS on the map physically. The Commander must decrypt them via the Signal Log UI for 1 AP each before they can be read.
+- **Map & Environment**:
+  - **Hazard Spreading**: Turn-by-turn, existing traps have a 15% chance to organically spread to an adjacent floor tile. 
+  - **Data Terminal (Radar)**: A hidden entity on the map. Reaching the Terminal overrides grid interferences and provides a permanent compass direction toward the Exit.
+- **Signal Mechanics**: Specialists drop Encrypted QUICK SIGNALS on the map. The Commander must decrypt them via the Signal Log UI for 1 AP each before they become legible, unless auto-decrypted.
 - **Interference**: Below 70% signal strength, map visibility drops dramatically. Specialists must spend 3 AP to trigger a 'Deep Scan' to temporarily override the interference and pinpoint items.
