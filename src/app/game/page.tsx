@@ -12,9 +12,72 @@ import GameOverModal from '@/components/GameOverModal';
 import SignalLog from '@/components/SignalLog';
 import type { Role } from '@/lib/types';
 import { useGameSync } from '@/hooks/useGameSync';
+import { useAudio } from '@/context/AudioContext';
+import { useEffect, useRef } from 'react';
+import { useGame } from '@/context/GameContext';
+
+function AudioObserver() {
+  const { state } = useGame();
+  const { playSFX } = useAudio();
+  const prevMorale = useRef(state.resources.morale);
+  const prevSupplies = useRef(state.resources.supplies);
+  const prevSignalsLength = useRef(state.signals.length);
+  const prevRadar = useRef(state.isRadarActive);
+  const prevPos = useRef(state.playerPos);
+  const prevStatus = useRef(state.gameStatus);
+
+  useEffect(() => {
+    // Walk
+    if (state.playerPos.x !== prevPos.current.x || state.playerPos.y !== prevPos.current.y) {
+      playSFX('walk');
+    }
+    // Supply
+    if (state.resources.supplies > prevSupplies.current) {
+      playSFX('supply');
+    }
+    // Hazard
+    if (state.resources.morale < prevMorale.current) {
+      playSFX('hazard');
+    }
+    // Signal
+    if (state.signals.length > prevSignalsLength.current) {
+      playSFX('alert');
+    }
+    // Terminal
+    if (state.isRadarActive && !prevRadar.current) {
+      playSFX('terminal');
+    }
+    // Win
+    if (state.gameStatus === 'won' && prevStatus.current !== 'won') {
+      playSFX('terminal');
+    }
+    // Loss
+    if (state.gameStatus === 'lost' && prevStatus.current !== 'lost') {
+      playSFX('error');
+    }
+
+    prevPos.current = state.playerPos;
+    prevMorale.current = state.resources.morale;
+    prevSupplies.current = state.resources.supplies;
+    prevSignalsLength.current = state.signals.length;
+    prevRadar.current = state.isRadarActive;
+    prevStatus.current = state.gameStatus;
+  }, [state, playSFX]);
+
+  return null;
+}
 
 function SyncManager() {
   useGameSync(true); // Mounts the receiver EXACTLY ONCE
+  const { playBGM, stopBGM } = useAudio();
+
+  useEffect(() => {
+    playBGM();
+    return () => {
+      stopBGM();
+    };
+  }, [playBGM, stopBGM]);
+
   return null;
 }
 
@@ -46,6 +109,7 @@ function GameContent({
   return (
     <GameProvider role={role} roomId={roomId}>
       <SyncManager />
+      <AudioObserver />
       <div className="game-layout">
         {/* Top bar */}
         <RoleIndicator role={role} />

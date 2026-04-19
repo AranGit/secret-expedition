@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Orbitron, JetBrains_Mono, Inter } from "next/font/google";
 import "./globals.css";
+import { AudioProvider } from "@/context/AudioContext";
+import { AudioSettings } from "@/components/AudioSettings";
 
 const orbitron = Orbitron({
   variable: "--font-display",
@@ -35,7 +37,12 @@ export default function RootLayout({
       lang="en"
       className={`${orbitron.variable} ${jetbrainsMono.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <AudioProvider>
+          {children}
+          <AudioSettings />
+        </AudioProvider>
+      </body>
     </html>
   );
 }

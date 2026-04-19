@@ -3,6 +3,7 @@
 import React, { useCallback } from 'react';
 import { useGame } from '@/context/GameContext';
 import { useGameSync } from '@/hooks/useGameSync';
+import { useAudio } from '@/context/AudioContext';
 import {
   MOVE_COST,
   SCAN_COST,
@@ -15,6 +16,7 @@ import type { Position, Signal, Role } from '@/lib/types';
 export default function Controls() {
   const { state, dispatch, currentRole, permissions } = useGame();
   const { broadcastMove, broadcastSignal, broadcastAP, broadcastEndTurn } = useGameSync();
+  const { playSFX } = useAudio();
 
   const canAfford = (cost: number) => state.actionPoints >= cost;
 
@@ -23,7 +25,10 @@ export default function Controls() {
   const movePlayer = useCallback(
     (dx: number, dy: number) => {
       if (!permissions.canMove) return;
-      if (!canAfford(MOVE_COST)) return;
+      if (!canAfford(MOVE_COST)) {
+        playSFX('error');
+        return;
+      }
       if (state.gameStatus !== 'playing') return;
 
       const newPos: Position = {
@@ -32,7 +37,10 @@ export default function Controls() {
       };
 
       // Check wall collision
-      if (state.map[newPos.y]?.[newPos.x] === 'wall') return;
+      if (state.map[newPos.y]?.[newPos.x] === 'wall') {
+        playSFX('error');
+        return;
+      }
 
       // Apply locally
       dispatch({ type: 'MOVE_PLAYER', payload: newPos });
@@ -55,7 +63,10 @@ export default function Controls() {
 
   const sendQuickSignal = useCallback(
     (sig: { message: string; cost: number }) => {
-      if (!canAfford(sig.cost)) return;
+      if (!canAfford(sig.cost)) {
+        playSFX('error');
+        return;
+      }
       if (state.gameStatus !== 'playing') return;
 
       const signal: Signal = {
@@ -84,7 +95,10 @@ export default function Controls() {
   );
 
   const deepScan = useCallback(() => {
-    if (!canAfford(SCAN_COST)) return;
+    if (!canAfford(SCAN_COST)) {
+      playSFX('error');
+      return;
+    }
     if (state.gameStatus !== 'playing') return;
 
     dispatch({ type: 'SPEND_AP', payload: SCAN_COST });

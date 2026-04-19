@@ -93,11 +93,13 @@ body {
   background: var(--bg-tile-wall);
 }
 
-.tile-floor {
+.tile-floor, 
+.tile-exit {
   background: var(--bg-tile-floor);
 }
 
-.tile-floor:hover {
+.tile-floor:hover,
+.tile-exit:hover {
   background: #212d44;
 }
 

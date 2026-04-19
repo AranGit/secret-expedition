@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useAudio } from '@/context/AudioContext';
 import { getPusherClient } from '@/lib/pusher';
 import { getBroadcastSync } from '@/lib/broadcastSync';
 import { getRoomChannelName, SYNC_EVENTS } from '@/lib/constants';
@@ -18,6 +19,7 @@ export default function Home() {
   
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { playSFX } = useAudio();
   
   interface PusherMember {
     info?: { role?: string };
@@ -35,6 +37,7 @@ export default function Home() {
   const isStartingGame = useRef(false);
 
   const generateRoom = () => {
+    playSFX('ping');
     const code = Math.random().toString(36).substring(2, 8).toUpperCase();
     setRoomId(code);
     setActiveRoomId(code);
@@ -43,6 +46,7 @@ export default function Home() {
 
   const joinRoom = () => {
     if (roomId.length >= 3) {
+      playSFX('ping');
       setActiveRoomId(roomId.toUpperCase());
       setError(null);
     }
@@ -129,12 +133,14 @@ export default function Home() {
 
   const selectRole = (role: Role) => {
     if (activeRoomId && !occupiedRoles.includes(role)) {
+      playSFX('ping');
       // Become this role directly (triggers re-connect)
       setCurrentRole(role);
     }
   };
 
   const cancelRole = () => {
+    playSFX('ping');
     setCurrentRole('spectator');
   };
 
@@ -169,6 +175,7 @@ export default function Home() {
       <div className="flex justify-center mt-6 mb-2 relative z-10">
         <Link 
           href="/tutorial" 
+          onClick={() => playSFX('ping')}
           className="px-6 py-2 border border-cyan-500/30 bg-black/40 text-cyan-400 text-xs sm:text-sm tracking-widest uppercase hover:bg-cyan-500/10 transition-colors shadow-[0_0_10px_rgba(0,229,255,0.05)] rounded flex items-center gap-2"
         >
           <span className="text-lg">📖</span> Mission Briefing
