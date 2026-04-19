@@ -12,6 +12,16 @@ import type { Position, Signal, Resources, GameState } from '@/lib/types';
  * Custom hook for real-time game sync.
  * Uses Pusher Presence Channels to track members and handle session teardown.
  */
+interface PusherMember {
+  id: string;
+  info?: { role?: string };
+}
+
+interface PusherPresenceChannel {
+  members?: { count: number };
+  subscribed?: boolean;
+}
+
 let globalUnsubscribeTimer: NodeJS.Timeout | null = null;
 
 export function useGameSync(isReceiver = false) {
@@ -53,11 +63,11 @@ export function useGameSync(isReceiver = false) {
       const handleSyncAP = (data: { ap: number }) => dispatch({ type: 'SPEND_AP', payload: stateRef.current.actionPoints - data.ap });
       const handleSyncStateObj = (data: GameState) => dispatch({ type: 'SYNC_STATE', payload: data });
       const handleEndTurnObj = () => dispatch({ type: 'END_TURN' });
-      const handleInitGameObj = (data: any) => dispatch({ type: 'INIT_GAME', payload: data });
+      const handleInitGameObj = (data: Pick<GameState, "map" | "entities" | "exitTile" | "playerPos">) => dispatch({ type: 'INIT_GAME', payload: data });
       const handleDecryptSignalObj = (signalId: string) => dispatch({ type: 'DECRYPT_SIGNAL', payload: signalId });
 
       // ─── Presence Logic: Member Added (Sync Map to joiner) ──
-      const handleMemberAdded = (member: any) => {
+      const handleMemberAdded = (member: PusherMember) => {
         // If someone joins and I am the leader, push my game state to them
         if (currentRole === 'leader' && member?.info?.role !== 'spectator') {
           pusher.channel(channelName)?.trigger(SYNC_EVENTS.SYNC_STATE, stateRef.current);
@@ -78,13 +88,13 @@ export function useGameSync(isReceiver = false) {
       };
 
       // ─── Presence Logic: Teardown on Member Removal ───
-      const handleMemberRemoved = (member: any) => {
+      const handleMemberRemoved = (member: PusherMember) => {
         // Ignore spectators leaving.
         if (member?.info?.role === 'spectator') {
           return;
         }
 
-        const presenceChannel = channel as any;
+        const presenceChannel = channel as unknown as PusherPresenceChannel;
         const memberCount = presenceChannel.members ? presenceChannel.members.count : 0;
         
         if (memberCount >= 1) { // We are still here, but someone left
@@ -104,7 +114,7 @@ export function useGameSync(isReceiver = false) {
       channel.bind('pusher:member_added', handleMemberAdded);
       channel.bind(SYNC_EVENTS.REQUEST_SYNC, handleRequestSyncObj);
       
-      if ((channel as any).subscribed) {
+      if ((channel as unknown as PusherPresenceChannel).subscribed) {
         requestSync();
       } else {
         channel.bind('pusher:subscription_succeeded', requestSync);
@@ -167,7 +177,7 @@ export function useGameSync(isReceiver = false) {
       };
 
       const handleInitGame = (_event: string, data: unknown) => {
-        dispatch({ type: 'INIT_GAME', payload: data as any });
+        dispatch({ type: 'INIT_GAME', payload: data as Pick<GameState, "map" | "entities" | "exitTile" | "playerPos"> });
       };
 
       const handleDecryptSignal = (_event: string, data: unknown) => {
@@ -259,7 +269,7 @@ export function useGameSync(isReceiver = false) {
   }, [triggerEvent]);
 
   const broadcastInitGame = useCallback(
-    (mapData: any) => {
+    (mapData: Pick<GameState, "map" | "entities" | "exitTile" | "playerPos">) => {
       triggerEvent(SYNC_EVENTS.INIT_GAME, mapData);
     },
     [triggerEvent]

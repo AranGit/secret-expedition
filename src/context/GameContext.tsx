@@ -290,7 +290,7 @@ interface GameContextValue {
   currentRole: Role;
   roomId: string;
   permissions: RolePermissions;
-  initGame: (predefinedMap?: any) => any;
+  initGame: (predefinedMap?: Pick<GameState, "map" | "entities" | "exitTile" | "playerPos">) => Pick<GameState, "map" | "entities" | "exitTile" | "playerPos">;
 }
 
 const GameContext = createContext<GameContextValue | null>(null);
@@ -309,7 +309,7 @@ export function GameProvider({
 
   const permissions = ROLE_PERMISSIONS[role];
 
-  const initGame = useCallback((predefinedMap?: any) => {
+  const initGame = useCallback((predefinedMap?: Pick<GameState, "map" | "entities" | "exitTile" | "playerPos">) => {
     const mapData = predefinedMap || generateMap();
     dispatch({ type: "INIT_GAME", payload: mapData });
     return mapData;

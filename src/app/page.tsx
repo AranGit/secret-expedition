@@ -18,7 +18,19 @@ export default function Home() {
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   
-  const channelRef = useRef<any>(null);
+  interface PusherMember {
+    info?: { role?: string };
+  }
+  
+  interface PusherPresenceChannel {
+    name: string;
+    members?: {
+      each: (callback: (member: PusherMember) => void) => void;
+    };
+    trigger: (eventName: string, data: unknown) => void;
+  }
+
+  const channelRef = useRef<PusherPresenceChannel | null>(null);
   const isStartingGame = useRef(false);
 
   const generateRoom = () => {
@@ -64,9 +76,9 @@ export default function Home() {
 
     const updateOccupiedRoles = () => {
       const roles: Role[] = [];
-      const presenceChannel = channel as any;
+      const presenceChannel = channel as unknown as PusherPresenceChannel;
       if (presenceChannel.members) {
-        presenceChannel.members.each((member: any) => {
+        presenceChannel.members.each((member: PusherMember) => {
           if (member.info?.role && member.info.role !== 'spectator') {
             roles.push(member.info.role as Role);
           }
@@ -80,7 +92,7 @@ export default function Home() {
       updateOccupiedRoles();
     });
 
-    channel.bind('pusher:subscription_error', (status: any) => {
+    channel.bind('pusher:subscription_error', (status: { error?: string }) => {
       setIsConnecting(false);
       setError(`Failed to join: ${status.error || 'Connection refused'}`);
     });
