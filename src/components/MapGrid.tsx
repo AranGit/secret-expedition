@@ -12,6 +12,7 @@ export default function MapGrid() {
   // Filter entities based on role permissions
   const visibleEntities = useMemo(() => {
     return entities.filter((e) => {
+      if (e.type === 'terminal' && currentRole !== 'leader') return true;
       if (e.type === 'hazard' && permissions.seeHazards) return true;
       if (e.type === 'supply' && permissions.seeSupplies) return true;
       return false;
@@ -44,6 +45,10 @@ export default function MapGrid() {
             const isExit = exitTile.x === x && exitTile.y === y;
             const entity = visibleEntities.find((e) => e.x === x && e.y === y);
             const signal = signals.find((s) => s.x === x && s.y === y);
+            
+            const distToPlayer = Math.abs(playerPos.x - x) + Math.abs(playerPos.y - y);
+            const isExitVisible = isExit && currentRole !== 'leader' && state.isRadarActive && distToPlayer <= 3;
+            
             const ghostEntities = isInterferenceActive
               ? getGhostEntities(visibleEntities, x, y)
               : [];
@@ -52,7 +57,7 @@ export default function MapGrid() {
               <div
                 key={`${x}-${y}`}
                 className={`tile tile-${tile} ${isPlayer ? 'tile-player' : ''} ${
-                  isExit && currentRole !== 'leader' ? 'tile-exit-visible' : ''
+                  isExitVisible ? 'tile-exit-visible' : ''
                 }`}
                 data-x={x}
                 data-y={y}
@@ -65,8 +70,8 @@ export default function MapGrid() {
                   </div>
                 )}
 
-                {/* Exit marker (visible to all once near, always for specialists) */}
-                {isExit && (
+                {/* Exit marker */}
+                {isExitVisible && (
                   <div className="exit-marker" title="Exit">
                     <span className="exit-icon">★</span>
                   </div>
@@ -101,12 +106,14 @@ export default function MapGrid() {
 
 function EntityOverlay({ entity }: { entity: Entity }) {
   const isHazard = entity.type === 'hazard';
+  const isTerminal = entity.type === 'terminal';
+  
   return (
     <div
-      className={`entity-overlay ${isHazard ? 'entity-hazard' : 'entity-supply'}`}
-      title={isHazard ? 'Hazard detected' : 'Supply cache'}
+      className={`entity-overlay ${isHazard ? 'entity-hazard' : isTerminal ? 'entity-terminal' : 'entity-supply'}`}
+      title={isHazard ? 'Hazard detected' : isTerminal ? 'Data Terminal' : 'Supply cache'}
     >
-      <span className="entity-icon">{isHazard ? '☠' : '◈'}</span>
+      <span className="entity-icon">{isHazard ? '☠' : isTerminal ? '📡' : '◈'}</span>
     </div>
   );
 }

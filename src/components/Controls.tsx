@@ -5,7 +5,6 @@ import { useGame } from '@/context/GameContext';
 import { useGameSync } from '@/hooks/useGameSync';
 import {
   MOVE_COST,
-  PING_COST,
   SCAN_COST,
   QUICK_SIGNALS,
   SIGNAL_DURATION,
@@ -55,24 +54,25 @@ export default function Controls() {
   // ─── Specialist Controls ────────────────────────────────────
 
   const sendQuickSignal = useCallback(
-    (message: string) => {
-      if (!canAfford(PING_COST)) return;
+    (sig: { message: string; cost: number }) => {
+      if (!canAfford(sig.cost)) return;
       if (state.gameStatus !== 'playing') return;
 
       const signal: Signal = {
         id: `sig-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
         x: state.playerPos.x,
         y: state.playerPos.y,
-        message,
+        message: sig.message,
         fromRole: currentRole,
         timestamp: Date.now(),
+        isDecrypted: sig.cost === 0 ? true : undefined,
       };
 
       dispatch({ type: 'PLACE_SIGNAL', payload: signal });
-      dispatch({ type: 'SPEND_AP', payload: PING_COST });
+      dispatch({ type: 'SPEND_AP', payload: sig.cost });
 
       broadcastSignal(signal);
-      broadcastAP(state.actionPoints - PING_COST);
+      broadcastAP(state.actionPoints - sig.cost);
 
       // Auto-remove after duration
       setTimeout(() => {
@@ -250,27 +250,65 @@ function SpecialistControls({
   canAfford,
   currentRole,
 }: {
-  sendQuickSignal: (message: string) => void;
+  sendQuickSignal: (sig: { message: string; cost: number }) => void;
   deepScan: () => void;
   canAfford: (cost: number) => boolean;
   currentRole: Role;
 }) {
+  const { state } = useGame();
+  const availableSignals = [
+    ...QUICK_SIGNALS.common,
+    ...(currentRole === 'scout' ? QUICK_SIGNALS.scout : []),
+    ...(currentRole === 'hoarder' ? QUICK_SIGNALS.hoarder : []),
+  ];
+
+  // Calculate radar direction
+  const getRadarDirection = () => {
+    const dx = state.exitTile.x - state.playerPos.x;
+    const dy = state.exitTile.y - state.playerPos.y;
+    let dir = '';
+    if (dy < 0) dir += 'North';
+    if (dy > 0) dir += 'South';
+    if (dx > 0) dir += (dir ? '-' : '') + 'East';
+    if (dx < 0) dir += (dir ? '-' : '') + 'West';
+    return dir || 'Arrived';
+  };
+
   return (
     <div className="specialist-controls">
+      {/* Radar Module */}
+      <div className={`radar-module ${state.isRadarActive ? 'radar-active' : 'radar-inactive'}`}>
+        <h3 className="signals-title">Nav-Radar Status</h3>
+        {state.isRadarActive ? (
+          <div className="radar-display">
+            <span className="radar-icon pulse">📡</span>
+            <span className="radar-text">Target Direction: <strong className="radar-dir">{getRadarDirection()}</strong></span>
+          </div>
+        ) : (
+          <div className="radar-display offline">
+            <span className="radar-icon">🔌</span>
+            <span className="radar-text">Offline. Locate Data Terminal.</span>
+          </div>
+        )}
+      </div>
+
       <div className="quick-signals">
         <h3 className="signals-title">Quick Signals</h3>
         <div className="signals-grid">
-          {QUICK_SIGNALS.map((sig) => (
+          {availableSignals.map((sig) => (
             <button
               key={sig.id}
               className={`signal-btn signal-btn-${currentRole}`}
-              onClick={() => sendQuickSignal(sig.message)}
-              disabled={!canAfford(PING_COST)}
-              title={`${sig.message} (${PING_COST} AP)`}
+              onClick={() => sendQuickSignal(sig)}
+              disabled={!canAfford(sig.cost)}
+              title={`${sig.message} (${sig.cost} AP)`}
               id={`btn-signal-${sig.id}`}
             >
               <span className="signal-btn-icon">{sig.icon}</span>
-              <span className="signal-btn-label">{sig.message}</span>
+              <span className="signal-btn-label">
+                {sig.message.replace(sig.icon + ' ', '')} 
+                <span className="signal-cost"> {sig.cost > 0 ? `[${sig.cost} AP]` : '[Free]'}</span>
+              </span>
             </button>
           ))}
         </div>

@@ -1,12 +1,12 @@
-import * as ROT from 'rot-js';
-import type { TileType, Entity, Position } from './types';
+import * as ROT from "rot-js";
 import {
-  MAP_SIZE,
-  HAZARD_COUNT_MIN,
   HAZARD_COUNT_MAX,
-  SUPPLY_COUNT_MIN,
+  HAZARD_COUNT_MIN,
+  MAP_SIZE,
   SUPPLY_COUNT_MAX,
-} from './constants';
+  SUPPLY_COUNT_MIN,
+} from "./constants";
+import type { Entity, Position, TileType } from "./types";
 
 interface MapData {
   map: TileType[][];
@@ -22,7 +22,7 @@ interface MapData {
 export function generateMap(): MapData {
   // Initialize empty map
   const map: TileType[][] = Array.from({ length: MAP_SIZE }, () =>
-    Array.from({ length: MAP_SIZE }, () => 'wall' as TileType)
+    Array.from({ length: MAP_SIZE }, () => "wall" as TileType),
   );
 
   // Generate maze using rot.js
@@ -31,7 +31,7 @@ export function generateMap(): MapData {
 
   maze.create((x: number, y: number, value: number) => {
     if (value === 0) {
-      map[y][x] = 'floor';
+      map[y][x] = "floor";
       floorTiles.push({ x, y });
     }
   });
@@ -41,45 +41,78 @@ export function generateMap(): MapData {
 
   // Exit tile: find a floor tile far from the player start
   const exitTile = findFarthestFloor(floorTiles, playerPos);
-  map[exitTile.y][exitTile.x] = 'exit';
+  map[exitTile.y][exitTile.x] = "exit";
 
   // Remove player and exit positions from available tiles
   const availableTiles = floorTiles.filter(
     (t) =>
       !(t.x === playerPos.x && t.y === playerPos.y) &&
-      !(t.x === exitTile.x && t.y === exitTile.y)
+      !(t.x === exitTile.x && t.y === exitTile.y),
   );
 
   // Shuffle available tiles
   shuffleArray(availableTiles);
 
-  // Place hazards
-  const hazardCount = randomIntRange(HAZARD_COUNT_MIN, HAZARD_COUNT_MAX);
+  // Place 1 Terminal (Radar Activator)
+  // Criteria: Not too far from start, not too close to exit
   const entities: Entity[] = [];
 
-  for (let i = 0; i < Math.min(hazardCount, availableTiles.length); i++) {
-    const tile = availableTiles[i];
+  let terminalIndex = availableTiles.findIndex(
+    (t) =>
+      distance(t, playerPos) <= Math.floor(MAP_SIZE * 0.75) &&
+      distance(t, exitTile) >= Math.floor(MAP_SIZE * 0.5),
+  );
+
+  if (terminalIndex === -1) {
+    // Fallback: Any tile closer to player than the exit
+    terminalIndex = availableTiles.findIndex(
+      (t) => distance(t, playerPos) < distance(t, exitTile),
+    );
+  }
+  if (terminalIndex === -1) {
+    terminalIndex = 0; // Ultimate fallback
+  }
+
+  const terminalTile = availableTiles.splice(terminalIndex, 1)[0];
+
+  if (terminalTile) {
     entities.push({
-      id: `hazard-${i}`,
-      type: 'hazard',
-      x: tile.x,
-      y: tile.y,
+      id: `terminal-1`,
+      type: "terminal",
+      x: terminalTile.x,
+      y: terminalTile.y,
     });
   }
 
-  // Place supplies (from remaining tiles)
-  const supplyCount = randomIntRange(SUPPLY_COUNT_MIN, SUPPLY_COUNT_MAX);
-  const supplyStart = hazardCount;
+  // Place hazards
+  const hazardCount = randomIntRange(HAZARD_COUNT_MIN, HAZARD_COUNT_MAX);
+  let hazardsPlaced = 0;
 
-  for (
-    let i = 0;
-    i < Math.min(supplyCount, availableTiles.length - supplyStart);
-    i++
-  ) {
-    const tile = availableTiles[supplyStart + i];
+  // Iterate backwards so we can safely splice matched tiles
+  for (let i = availableTiles.length - 1; i >= 0 && hazardsPlaced < hazardCount; i--) {
+    const tile = availableTiles[i];
+    
+    // Ensure hazard doesn't spawn exactly at the player's toes!
+    if (distance(tile, playerPos) >= 3) {
+      entities.push({
+        id: `hazard-${hazardsPlaced}`,
+        type: "hazard",
+        x: tile.x,
+        y: tile.y,
+      });
+      availableTiles.splice(i, 1);
+      hazardsPlaced++;
+    }
+  }
+
+  // Place supplies (from the remaining available tiles)
+  const supplyCount = randomIntRange(SUPPLY_COUNT_MIN, SUPPLY_COUNT_MAX);
+
+  for (let i = 0; i < Math.min(supplyCount, availableTiles.length); i++) {
+    const tile = availableTiles[i];
     entities.push({
       id: `supply-${i}`,
-      type: 'supply',
+      type: "supply",
       x: tile.x,
       y: tile.y,
     });

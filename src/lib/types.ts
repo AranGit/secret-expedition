@@ -1,9 +1,9 @@
 // ─── Core Game Types ─────────────────────────────────────────
-export type Role = 'leader' | 'scout' | 'hoarder';
+export type Role = "leader" | "scout" | "hoarder";
 
-export type TileType = 'wall' | 'floor' | 'exit';
+export type TileType = "wall" | "floor" | "exit";
 
-export type EntityType = 'hazard' | 'supply';
+export type EntityType = "hazard" | "supply" | "terminal";
 
 export interface Position {
   x: number;
@@ -44,7 +44,8 @@ export interface GameState {
   signalStrength: number;
   signals: Signal[];
   turn: number;
-  gameStatus: 'playing' | 'won' | 'lost';
+  gameStatus: "playing" | "won" | "lost";
+  isRadarActive: boolean;
 }
 
 export interface RolePermissions {
@@ -55,15 +56,18 @@ export interface RolePermissions {
 
 // ─── Action Types ────────────────────────────────────────────
 export type GameAction =
-  | { type: 'INIT_GAME'; payload: Pick<GameState, 'map' | 'entities' | 'exitTile' | 'playerPos'> }
-  | { type: 'MOVE_PLAYER'; payload: Position }
-  | { type: 'PLACE_SIGNAL'; payload: Signal }
-  | { type: 'REMOVE_SIGNAL'; payload: string }
-  | { type: 'DECRYPT_SIGNAL'; payload: string } // Payload is Signal ID
-  | { type: 'UPDATE_RESOURCES'; payload: Partial<Resources> }
-  | { type: 'SPEND_AP'; payload: number }
-  | { type: 'RESET_AP' }
-  | { type: 'END_TURN' }
-  | { type: 'SET_SIGNAL_STRENGTH'; payload: number }
-  | { type: 'SYNC_STATE'; payload: GameState }
-  | { type: 'SET_GAME_STATUS'; payload: 'playing' | 'won' | 'lost' };
+  | {
+      type: "INIT_GAME";
+      payload: Pick<GameState, "map" | "entities" | "exitTile" | "playerPos">;
+    }
+  | { type: "MOVE_PLAYER"; payload: Position }
+  | { type: "PLACE_SIGNAL"; payload: Signal }
+  | { type: "REMOVE_SIGNAL"; payload: string }
+  | { type: "DECRYPT_SIGNAL"; payload: string } // Payload is Signal ID
+  | { type: "UPDATE_RESOURCES"; payload: Partial<Resources> }
+  | { type: "SPEND_AP"; payload: number }
+  | { type: "RESET_AP" }
+  | { type: "END_TURN" }
+  | { type: "SET_SIGNAL_STRENGTH"; payload: number }
+  | { type: "SYNC_STATE"; payload: GameState }
+  | { type: "SET_GAME_STATUS"; payload: "playing" | "won" | "lost" };
