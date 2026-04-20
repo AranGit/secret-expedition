@@ -52,11 +52,13 @@ export default function MapGrid() {
             const ghostEntities = isInterferenceActive
               ? getGhostEntities(visibleEntities, x, y)
               : [];
+            
+            const perceivedTile = (tile === 'exit' && !isExitVisible) ? 'floor' : tile;
 
             return (
               <div
                 key={`${x}-${y}`}
-                className={`tile tile-${tile} ${isPlayer ? 'tile-player' : ''} ${
+                className={`tile tile-${perceivedTile} ${isPlayer ? 'tile-player' : ''} ${
                   isExitVisible ? 'tile-exit-visible' : ''
                 }`}
                 data-x={x}
