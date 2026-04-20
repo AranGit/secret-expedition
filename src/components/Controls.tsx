@@ -270,11 +270,13 @@ function SpecialistControls({
   currentRole: Role;
 }) {
   const { state } = useGame();
-  const availableSignals = [
-    ...QUICK_SIGNALS.common,
-    ...(currentRole === 'scout' ? QUICK_SIGNALS.scout : []),
-    ...(currentRole === 'hoarder' ? QUICK_SIGNALS.hoarder : []),
-  ];
+
+  const socialSignals = QUICK_SIGNALS.common.filter(s => s.cost === 0);
+  const tacticalCommon = QUICK_SIGNALS.common.filter(s => s.cost > 0);
+  const roleSignals = currentRole === 'scout' ? QUICK_SIGNALS.scout
+    : currentRole === 'hoarder' ? QUICK_SIGNALS.hoarder
+    : [];
+  const tacticalSignals = [...roleSignals, ...tacticalCommon];
 
   // Calculate radar direction
   const getRadarDirection = () => {
@@ -287,6 +289,23 @@ function SpecialistControls({
     if (dx < 0) dir += (dir ? '-' : '') + 'West';
     return dir || 'Arrived';
   };
+
+  const renderSignalButton = (sig: { id: string; message: string; icon: string; cost: number }) => (
+    <button
+      key={sig.id}
+      className={`signal-btn signal-btn-${currentRole}`}
+      onClick={() => sendQuickSignal(sig)}
+      disabled={!canAfford(sig.cost)}
+      title={`${sig.message} (${sig.cost} AP)`}
+      id={`btn-signal-${sig.id}`}
+    >
+      <span className="signal-btn-icon">{sig.icon}</span>
+      <span className="signal-btn-label">
+        {sig.message.replace(sig.icon + ' ', '')} 
+        <span className="signal-cost"> {sig.cost > 0 ? `[${sig.cost} AP]` : '[Free]'}</span>
+      </span>
+    </button>
+  );
 
   return (
     <div className="specialist-controls">
@@ -306,25 +325,19 @@ function SpecialistControls({
         )}
       </div>
 
+      {/* Social Comms — Free */}
       <div className="quick-signals">
-        <h3 className="signals-title">Quick Signals</h3>
+        <h3 className="signals-title">Social Comms <span className="signals-badge signals-badge-free">FREE</span></h3>
         <div className="signals-grid">
-          {availableSignals.map((sig) => (
-            <button
-              key={sig.id}
-              className={`signal-btn signal-btn-${currentRole}`}
-              onClick={() => sendQuickSignal(sig)}
-              disabled={!canAfford(sig.cost)}
-              title={`${sig.message} (${sig.cost} AP)`}
-              id={`btn-signal-${sig.id}`}
-            >
-              <span className="signal-btn-icon">{sig.icon}</span>
-              <span className="signal-btn-label">
-                {sig.message.replace(sig.icon + ' ', '')} 
-                <span className="signal-cost"> {sig.cost > 0 ? `[${sig.cost} AP]` : '[Free]'}</span>
-              </span>
-            </button>
-          ))}
+          {socialSignals.map(renderSignalButton)}
+        </div>
+      </div>
+
+      {/* Tactical Intel — Costs AP */}
+      <div className="quick-signals">
+        <h3 className="signals-title">Tactical Intel <span className="signals-badge signals-badge-cost">AP</span></h3>
+        <div className="signals-grid">
+          {tacticalSignals.map(renderSignalButton)}
         </div>
       </div>
 
