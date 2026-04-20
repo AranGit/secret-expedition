@@ -1,5 +1,4 @@
 # AI Tools Note: Secret Expedition
-**Submission for Round 2: Corporate Training Game Concept**
 
 ### **Role of AI in Development**
 In this project, AI (Antigravity) was utilized not just as a code completion tool, but as a **Strategic Co-Developer** across five key domains of game development:
