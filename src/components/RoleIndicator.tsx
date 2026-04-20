@@ -6,8 +6,8 @@ import type { Role } from '@/lib/types';
 
 const ROLE_ICONS: Record<Role, string> = {
   leader: '🛡️',
-  scout: '👁️',
-  hoarder: '🧭',
+  scout: '🧙',
+  hoarder: '🗡️',
 };
 
 const ROLE_DESCRIPTIONS: Record<Role, string> = {
