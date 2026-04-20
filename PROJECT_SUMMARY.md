@@ -14,12 +14,16 @@
 - **Execution Quality:** A robust codebase featuring real-time networking, strict Type Safety, and an immersive onboarding tutorial.
 
 ### **3. Production Roadmap (Next Phase)**
-To transition this from a prototype to a secure, enterprise-grade training tool:
+To transition this from a prototype to a full training platform:
 
-#### **Phase 1: Security & Verification (Server-Side Migration)**
-- **Authoritative Server:** Move map generation and win-logic to a secure backend (Node.js/Go) to prevent tampering.
-- **Role-Based Data Filtering:** The server will selectively broadcast data. Commanders will strictly receive "Need-to-Know" grid data, preventing any "Network Inspection" cheats.
-- **Action Validation:** Every movement and signal will be validated server-side to ensure compliance with AP costs and permissions.
+#### **Phase 1: Facilitator Dashboard**
+- **Session Configuration UI:** Allow the host (training facilitator) to customize game parameters before starting:
+  - Map Size (8×8 / 10×10 / 12×12 / 16×16)
+  - Difficulty Presets (Rookie / Standard / Veteran)
+  - Hazard Density & Spread Rate
+  - Starting Resources (Oxygen / Morale)
+  - Session Time Limit
+- **Post-game Analytics Toggle:** Enable/disable detailed performance tracking per session.
 
 #### **Phase 2: Training Analytics & Debriefing**
 - **Session Replay:** Record entire games for post-session analysis (Debriefing), allowing teams to review communication breakdowns.
@@ -33,3 +37,5 @@ To transition this from a prototype to a secure, enterprise-grade training tool:
 #### **Phase 4: Optimization & Polish**
 - **Performance Monitoring:** Integration with Sentry/LogRocket for real-time error tracking and session diagnostics.
 - **A/B Testing:** Iterative balance tuning for different difficulty tiers based on actual player performance data.
+
+> **Security Note:** The current prototype uses client-side UI Masking to prevent casual cheating, which is sufficient for internal training sessions. Should the platform be deployed publicly or in a competitive context, a Server-Side Authoritative architecture (move validation, role-based data filtering) would be added as a prerequisite.
