@@ -293,7 +293,7 @@ interface GameContextValue {
   initGame: (predefinedMap?: Pick<GameState, "map" | "entities" | "exitTile" | "playerPos">) => Pick<GameState, "map" | "entities" | "exitTile" | "playerPos">;
 }
 
-const GameContext = createContext<GameContextValue | null>(null);
+export const GameContext = createContext<GameContextValue | null>(null);
 
 export function GameProvider({
   children,
