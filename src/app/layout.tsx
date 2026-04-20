@@ -38,7 +38,7 @@ export default function RootLayout({
       lang="en"
       className={`${medievalSharp.variable} ${vt323.variable} ${silkscreen.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <AudioProvider>
           {children}
           <AudioSettings />
