@@ -102,3 +102,22 @@ src/
   - **Data Terminal (Radar)**: A hidden entity on the map. Reaching the Terminal overrides grid interferences and provides a permanent compass direction toward the Exit.
 - **Signal Mechanics**: Specialists drop Encrypted QUICK SIGNALS on the map. The Commander must decrypt them via the Signal Log UI for 1 AP each before they become legible, unless auto-decrypted.
 - **Interference**: Below 70% signal strength, map visibility drops dramatically. Specialists must spend 3 AP to trigger a 'Deep Scan' to temporarily override the interference and pinpoint items.
+
+## Advanced Features
+
+### Generative Audio Engine
+The game features a fully synthesized, zero-asset audio engine built using the **Web Audio API**. 
+- **Real-time Synthesis**: BGM drones and SFX (pings, footsteps, alerts) are generated on-the-fly, requiring no external file downloads.
+- **Audio Observer**: A reactive audio system that triggers soundscapes based on global game state changes across all network clients.
+
+### Security & Anti-Cheat (UI Masking)
+To preserve the challenge, the game implements **UI Masking**:
+- The Exit tile's identity is concealed in the DOM. 
+- Unless the discovery conditions are met (Radar + Proximity), the browser renders it as a standard `tile-floor` class, preventing players from locating the exit via Browser Developer Tools (Inspect Element).
+
+## Strategic Documentation
+For a deep dive into the leadership training theory and technical implementation, refer to:
+- [**Project Summary & Roadmap**](./PROJECT_SUMMARY.md): Strategic alignment with the brief and future production plan.
+- [**AI Tools Note**](./AI_TOOLS_NOTE.md): Summary of how AI was used as a strategic co-developer.
+- [**Development Standards**](./CLAUDE.md): Tech stack and coding conventions.
+
