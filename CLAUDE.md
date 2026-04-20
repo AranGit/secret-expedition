@@ -27,7 +27,7 @@ Standard operating procedures and technical constraints for AI agents.
 - **Communications**: 
   - Asymmetric design; specialists have more data, commanders have movement permission.
 
-## Evaluation Goals (Round 2 Brief)
+## Evaluation Goals
 1.  **Creativity & Clarity**: Medieval Pixel Art aesthetic.
 2.  **Leadership Connection**: Focus on delegation and stress management.
 3.  **AI Tool Usage**: Clear documentation of AI collaboration.
