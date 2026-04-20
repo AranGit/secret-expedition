@@ -18,7 +18,7 @@ export class AudioEngine {
 
   public init() {
     if (!this.ctx) {
-      // @ts-ignore
+      // @ts-expect-error - Fallback for older browsers
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       this.ctx = new AudioContext();
     }
@@ -81,7 +81,7 @@ export class AudioEngine {
       try {
         osc.stop();
         osc.disconnect();
-      } catch (e) {
+      } catch {
         // Ignore
       }
     });

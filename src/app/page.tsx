@@ -40,6 +40,7 @@ export default function Home() {
     playSFX('ping');
     const code = Math.random().toString(36).substring(2, 8).toUpperCase();
     setRoomId(code);
+    setIsConnecting(true);
     setActiveRoomId(code);
     setError(null);
   };
@@ -47,6 +48,7 @@ export default function Home() {
   const joinRoom = () => {
     if (roomId.length >= 3) {
       playSFX('ping');
+      setIsConnecting(true);
       setActiveRoomId(roomId.toUpperCase());
       setError(null);
     }
@@ -55,18 +57,16 @@ export default function Home() {
   // Main Connection Effect
   useEffect(() => {
     if (!activeRoomId) {
-      setOccupiedRoles([]);
       return;
     }
 
-    setIsConnecting(true);
-    setError(null);
-    
     // Connect with currently selected role
     const pusher = getPusherClient(currentRole);
     if (!pusher) {
-      setIsConnecting(false);
-      setError("Pusher configuration missing.");
+      setTimeout(() => {
+        setIsConnecting(false);
+        setError("Pusher configuration missing.");
+      }, 0);
       return;
     }
 
@@ -77,17 +77,21 @@ export default function Home() {
     }
 
     const channel = pusher.subscribe(channelName);
-    channelRef.current = channel;
+    channelRef.current = channel as unknown as PusherPresenceChannel;
 
     const updateOccupiedRoles = () => {
       const roles: Role[] = [];
       const presenceChannel = channel as unknown as PusherPresenceChannel;
-      if (presenceChannel.members) {
-        presenceChannel.members.each((member: PusherMember) => {
-          if (member.info?.role && member.info.role !== 'spectator') {
-            roles.push(member.info.role as Role);
-          }
-        });
+      try {
+        if (presenceChannel.members) {
+          presenceChannel.members.each((member: PusherMember) => {
+            if (member.info?.role && member.info.role !== 'spectator') {
+              roles.push(member.info.role as Role);
+            }
+          });
+        }
+      } catch {
+        // Ignore
       }
       setOccupiedRoles([...new Set(roles)]);
     };
@@ -141,6 +145,13 @@ export default function Home() {
 
   const cancelRole = () => {
     playSFX('ping');
+    setCurrentRole('spectator');
+  };
+
+  const cancelRoom = () => {
+    playSFX('ping');
+    setActiveRoomId(null);
+    setOccupiedRoles([]);
     setCurrentRole('spectator');
   };
 
@@ -214,7 +225,7 @@ export default function Home() {
                 </button>
               </>
             ) : (
-              <button className="btn-lobby" onClick={() => { setActiveRoomId(null); setCurrentRole('spectator'); }}>
+              <button className="btn-lobby" onClick={cancelRoom}>
                 Leave Room
               </button>
             )}
@@ -259,7 +270,7 @@ export default function Home() {
             <span className="card-icon">👁️</span>
             <span className="card-role-name">Scout</span>
             <p className="card-description">
-              You see the hazards lurking in the maze. Signal the Leader before it&#39;s too late.
+              You see the hazards lurking in the maze. Signal the Leader before it&apos;s too late.
             </p>
             {currentRole === 'scout' ? (
               <button className="btn-role-action btn-cancel" onClick={cancelRole}>Cancel</button>

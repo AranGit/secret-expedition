@@ -17,7 +17,7 @@ export default function MapGrid() {
       if (e.type === 'supply' && permissions.seeSupplies) return true;
       return false;
     });
-  }, [entities, permissions]);
+  }, [entities, permissions, currentRole]);
 
   const isInterferenceActive = signalStrength < SIGNAL_INTERFERENCE_THRESHOLD;
 

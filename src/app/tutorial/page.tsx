@@ -38,7 +38,7 @@ export default function TutorialPage() {
               <div className="bg-gray-900/50 p-5 border border-amber-500/20 rounded shadow-[0_0_10px_rgba(255,152,0,0.05)]">
                 <h3 className="text-amber-500 font-bold mb-2">📡 COMMANDER</h3>
                 <p className="text-sm leading-relaxed">
-                  The boots on the ground. Only you can physically navigate the labyrinth. You are utterly blind to anomalies and supply caches. You must blindly trust your specialists' pings to navigate safely.
+                  The boots on the ground. Only you can physically navigate the labyrinth. You are utterly blind to anomalies and supply caches. You must blindly trust your specialists&apos; pings to navigate safely.
                 </p>
               </div>
               <div className="bg-gray-900/50 p-5 border border-emerald-500/20 rounded shadow-[0_0_10px_rgba(16,185,129,0.05)]">
