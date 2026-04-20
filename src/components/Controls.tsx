@@ -158,7 +158,7 @@ export default function Controls() {
     <div className="controls-container" id="controls">
       {/* AP Display */}
       <div className="ap-display">
-        <span className="ap-label">AP</span>
+        <span className="ap-label">SP</span>
         <div className="ap-pips">
           {Array.from({ length: state.maxActionPoints }).map((_, i) => (
             <div
@@ -224,7 +224,7 @@ function LeaderControls({
             ←
           </button>
           <div className="dpad-center">
-            <span className="dpad-cost">{MOVE_COST}AP</span>
+            <span className="dpad-cost">{MOVE_COST}SP</span>
           </div>
           <button
             className="dpad-btn dpad-right"
@@ -252,7 +252,7 @@ function LeaderControls({
         onClick={endTurn}
         id="btn-end-turn"
       >
-        End Turn ⟳
+        Rest ⟳
       </button>
     </div>
   );
@@ -302,7 +302,7 @@ function SpecialistControls({
       <span className="signal-btn-icon">{sig.icon}</span>
       <span className="signal-btn-label">
         {sig.message.replace(sig.icon + ' ', '')} 
-        <span className="signal-cost"> {sig.cost > 0 ? `[${sig.cost} AP]` : '[Free]'}</span>
+        <span className="signal-cost"> {sig.cost > 0 ? `[${sig.cost} SP]` : ''}</span>
       </span>
     </button>
   );
@@ -311,7 +311,7 @@ function SpecialistControls({
     <div className="specialist-controls">
       {/* Radar Module */}
       <div className={`radar-module ${state.isRadarActive ? 'radar-active' : 'radar-inactive'}`}>
-        <h3 className="signals-title">Nav-Radar Status</h3>
+        <h3 className="signals-title">Oracle Status</h3>
         {state.isRadarActive ? (
           <div className="radar-display">
             <span className="radar-icon pulse">📡</span>
@@ -320,14 +320,14 @@ function SpecialistControls({
         ) : (
           <div className="radar-display offline">
             <span className="radar-icon">🔌</span>
-            <span className="radar-text">Offline. Locate Data Terminal.</span>
+            <span className="radar-text">Dormant. Locate the Shrine.</span>
           </div>
         )}
       </div>
 
       {/* Social Comms — Free */}
       <div className="quick-signals">
-        <h3 className="signals-title">Social Comms <span className="signals-badge signals-badge-free">FREE</span></h3>
+        <h3 className="signals-title">Shouts <span className="signals-badge signals-badge-free">FREE</span></h3>
         <div className="signals-grid">
           {socialSignals.map(renderSignalButton)}
         </div>
@@ -335,7 +335,7 @@ function SpecialistControls({
 
       {/* Tactical Intel — Costs AP */}
       <div className="quick-signals">
-        <h3 className="signals-title">Tactical Intel <span className="signals-badge signals-badge-cost">AP</span></h3>
+        <h3 className="signals-title">Battle Orders <span className="signals-badge signals-badge-cost">SP</span></h3>
         <div className="signals-grid">
           {tacticalSignals.map(renderSignalButton)}
         </div>
@@ -345,11 +345,11 @@ function SpecialistControls({
         className="btn-deep-scan"
         onClick={deepScan}
         disabled={!canAfford(SCAN_COST)}
-        title={`Deep Scan — Boost signal clarity (${SCAN_COST} AP)`}
+        title={`Send Ravens — Boost raven link clarity (${SCAN_COST} SP)`}
         id="btn-deep-scan"
       >
-        <span className="scan-icon">📡</span>
-        Deep Scan ({SCAN_COST} AP)
+        <span className="scan-icon">🪶</span>
+        Send Ravens ({SCAN_COST} SP)
       </button>
     </div>
   );

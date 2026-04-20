@@ -2,38 +2,38 @@
 
 /* ─── Design Tokens ───────────────────────────────────────── */
 :root {
-  --bg-primary: #0a0e17;
-  --bg-secondary: #111827;
-  --bg-card: #1a2236;
-  --bg-tile-wall: #0d1117;
-  --bg-tile-floor: #1c2537;
-  --bg-tile-exit: #0d3320;
-  --text-primary: #e2e8f0;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --border-subtle: #1e293b;
-  --border-active: #334155;
+  --bg-primary: #1a1410;
+  --bg-secondary: #2a2018;
+  --bg-card: #3a2c20;
+  --bg-tile-wall: #1a1208;
+  --bg-tile-floor: #3d3024;
+  --bg-tile-exit: #2a4a2a;
+  --text-primary: #e8dcc8;
+  --text-secondary: #b8a88c;
+  --text-muted: #8a7a60;
+  --border-subtle: #4a3a28;
+  --border-active: #6a5a40;
 
-  --color-leader: #00e5ff;
-  --color-scout: #ff1744;
-  --color-hoarder: #ffd740;
-  --color-oxygen: #38bdf8;
-  --color-supplies: #fbbf24;
-  --color-morale: #a78bfa;
-  --color-danger: #ef4444;
-  --color-success: #22c55e;
+  --color-leader: #d4a437;
+  --color-scout: #4a7fd4;
+  --color-hoarder: #4caf50;
+  --color-oxygen: #e67e22;
+  --color-supplies: #f1c40f;
+  --color-morale: #c0392b;
+  --color-danger: #8b0000;
+  --color-success: #2e7d32;
 
-  --glow-leader: rgba(0, 229, 255, 0.35);
-  --glow-scout: rgba(255, 23, 68, 0.35);
-  --glow-hoarder: rgba(255, 215, 64, 0.35);
+  --glow-leader: rgba(212, 164, 55, 0.35);
+  --glow-scout: rgba(74, 127, 212, 0.35);
+  --glow-hoarder: rgba(76, 175, 80, 0.35);
 
-  --font-display: "Orbitron", sans-serif;
-  --font-mono: "JetBrains Mono", monospace;
-  --font-body: "Inter", system-ui, sans-serif;
+  --font-display: "MedievalSharp", serif;
+  --font-mono: "VT323", monospace;
+  --font-body: "Silkscreen", system-ui, sans-serif;
 
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 16px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
 }
 
 @theme inline {
@@ -932,7 +932,7 @@ body {
   padding: 24px;
   background: radial-gradient(
     ellipse at center,
-    #111827 0%,
+    #2a2018 0%,
     var(--bg-primary) 70%
   );
 }
@@ -1007,7 +1007,7 @@ body {
 }
 
 .role-card-leader {
-  border-color: rgba(0, 229, 255, 0.2);
+  border-color: rgba(212, 164, 55, 0.2);
 }
 .role-card-leader:hover {
   border-color: var(--color-leader);
@@ -1018,7 +1018,7 @@ body {
 }
 
 .role-card-scout {
-  border-color: rgba(255, 23, 68, 0.2);
+  border-color: rgba(74, 127, 212, 0.2);
 }
 .role-card-scout:hover {
   border-color: var(--color-scout);
@@ -1029,7 +1029,7 @@ body {
 }
 
 .role-card-hoarder {
-  border-color: rgba(255, 215, 64, 0.2);
+  border-color: rgba(76, 175, 80, 0.2);
 }
 .role-card-hoarder:hover {
   border-color: var(--color-hoarder);
@@ -1582,7 +1582,7 @@ body {
   bottom: 0;
   background: radial-gradient(
     circle at 50% 20%,
-    rgba(0, 229, 255, 0.05),
+    rgba(212, 164, 55, 0.05),
     transparent 60%
   );
   pointer-events: none;
@@ -1591,7 +1591,7 @@ body {
 
 .role-card-selected {
   border-color: var(--color-success) !important;
-  box-shadow: 0 0 20px rgba(34, 197, 94, 0.2);
+  box-shadow: 0 0 20px rgba(46, 125, 50, 0.2);
   transform: scale(1.02);
 }
 
@@ -1665,9 +1665,9 @@ body {
 .btn-start-game.ready {
   border-color: var(--color-leader);
   color: var(--color-leader);
-  background: rgba(0, 229, 255, 0.1);
+  background: rgba(212, 164, 55, 0.1);
   cursor: pointer;
-  box-shadow: 0 0 20px rgba(0, 229, 255, 0.3);
+  box-shadow: 0 0 20px rgba(212, 164, 55, 0.3);
 }
 
 .btn-start-game.ready:hover {
@@ -1679,7 +1679,7 @@ body {
   padding: 16px;
   border: 1px solid var(--color-success);
   border-radius: var(--radius-md);
-  background: rgba(34, 197, 94, 0.1);
+  background: rgba(46, 125, 50, 0.1);
   color: var(--color-success);
   font-family: var(--font-mono);
   display: flex;

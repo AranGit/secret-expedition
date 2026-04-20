@@ -47,26 +47,32 @@ export class AudioEngine {
     this.bgmGain.gain.value = volume;
     this.bgmGain.connect(this.ctx.destination);
 
-    // Create a dark ambient drone (two detuned low sine waves)
+    // Medieval Dark Dungeon BGM: Low wind/string drone
     const osc1 = this.ctx.createOscillator();
     const osc2 = this.ctx.createOscillator();
-    osc1.type = "sine";
+    osc1.type = "triangle";
     osc2.type = "sine";
-    osc1.frequency.value = 55; // A1
-    osc2.frequency.value = 56.5; // Slightly detuned
+    osc1.frequency.value = 65.41; // C2
+    osc2.frequency.value = 65.41; // C2
+
+    // Apply a lowpass filter to muffle the drone
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.value = 150;
 
     const lfo = this.ctx.createOscillator();
     lfo.type = "sine";
-    lfo.frequency.value = 0.1; // Very slow modulation
+    lfo.frequency.value = 0.05; // Very slow wind modulation
     const lfoGain = this.ctx.createGain();
-    lfoGain.gain.value = 5; // Modulate frequency by 5 Hz
+    lfoGain.gain.value = 2; 
 
     lfo.connect(lfoGain);
     lfoGain.connect(osc1.frequency);
-    lfoGain.connect(osc2.frequency);
+    lfoGain.connect(filter.frequency);
 
-    osc1.connect(this.bgmGain);
-    osc2.connect(this.bgmGain);
+    osc1.connect(filter);
+    osc2.connect(filter);
+    filter.connect(this.bgmGain);
 
     osc1.start();
     osc2.start();
@@ -104,8 +110,8 @@ export class AudioEngine {
 
     switch (type) {
       case "walk": {
-        // Short low-pass noise burst
-        const bufferSize = this.ctx.sampleRate * 0.1; // 100ms
+        // Stone footstep: short low-freq noise burst
+        const bufferSize = this.ctx.sampleRate * 0.15; // 150ms
         const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
         const data = buffer.getChannelData(0);
         for (let i = 0; i < bufferSize; i++) {
@@ -116,124 +122,155 @@ export class AudioEngine {
         noise.buffer = buffer;
         const filter = this.ctx.createBiquadFilter();
         filter.type = "lowpass";
-        filter.frequency.setValueAtTime(400, t);
-        filter.frequency.exponentialRampToValueAtTime(40, t + 0.1);
+        filter.frequency.setValueAtTime(200, t);
+        filter.frequency.exponentialRampToValueAtTime(30, t + 0.15);
 
-        gainNode.gain.setValueAtTime(volume * 0.5, t);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+        gainNode.gain.setValueAtTime(volume * 0.4, t);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
 
         noise.connect(filter);
         filter.connect(gainNode);
         noise.start(t);
-        noise.stop(t + 0.1);
+        noise.stop(t + 0.15);
         break;
       }
       case "ping": {
-        // Sonar ping
-        const osc = this.ctx.createOscillator();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(880, t);
-        
-        gainNode.gain.setValueAtTime(0, t);
-        gainNode.gain.linearRampToValueAtTime(volume, t + 0.02);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
+        // Wooden click / UI interaction
+        const bufferSize = this.ctx.sampleRate * 0.05;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
 
-        osc.connect(gainNode);
-        osc.start(t);
-        osc.stop(t + 0.5);
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 600;
+
+        gainNode.gain.setValueAtTime(volume * 0.5, t);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.05);
+
+        noise.connect(filter);
+        filter.connect(gainNode);
+        noise.start(t);
         break;
       }
       case "alert": {
-        // High pitched double beep
-        const osc = this.ctx.createOscillator();
-        osc.type = "square";
-        osc.frequency.setValueAtTime(1200, t);
-        
-        gainNode.gain.setValueAtTime(volume * 0.3, t);
-        gainNode.gain.setValueAtTime(0, t + 0.1);
-        gainNode.gain.setValueAtTime(volume * 0.3, t + 0.15);
-        gainNode.gain.setValueAtTime(0, t + 0.25);
-
-        osc.connect(gainNode);
-        osc.start(t);
-        osc.stop(t + 0.3);
-        break;
-      }
-      case "supply": {
-        // Ascending harmonic chime
-        const osc = this.ctx.createOscillator();
-        osc.type = "triangle";
-        
-        osc.frequency.setValueAtTime(440, t);
-        osc.frequency.exponentialRampToValueAtTime(880, t + 0.1);
-        osc.frequency.exponentialRampToValueAtTime(1760, t + 0.2);
-
-        gainNode.gain.setValueAtTime(0, t);
-        gainNode.gain.linearRampToValueAtTime(volume * 0.6, t + 0.05);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
-
-        osc.connect(gainNode);
-        osc.start(t);
-        osc.stop(t + 0.6);
-        break;
-      }
-      case "hazard": {
-        // Dissonant distorted low-frequency drop
+        // War Horn blast
         const osc1 = this.ctx.createOscillator();
         const osc2 = this.ctx.createOscillator();
         osc1.type = "sawtooth";
         osc2.type = "square";
-
-        osc1.frequency.setValueAtTime(150, t);
-        osc1.frequency.exponentialRampToValueAtTime(40, t + 0.4);
         
-        osc2.frequency.setValueAtTime(165, t); // Dissonant minor 2nd
-        osc2.frequency.exponentialRampToValueAtTime(45, t + 0.4);
+        osc1.frequency.setValueAtTime(220, t); // A3
+        osc2.frequency.setValueAtTime(223, t); // Detuned for brassiness
+        
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1000, t);
+        filter.frequency.exponentialRampToValueAtTime(300, t + 0.4);
 
-        gainNode.gain.setValueAtTime(volume, t);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.5);
+        gainNode.gain.setValueAtTime(0, t);
+        gainNode.gain.linearRampToValueAtTime(volume * 0.4, t + 0.05);
+        gainNode.gain.linearRampToValueAtTime(volume * 0.2, t + 0.2);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
 
-        osc1.connect(gainNode);
-        osc2.connect(gainNode);
+        osc1.connect(filter);
+        osc2.connect(filter);
+        filter.connect(gainNode);
         osc1.start(t);
         osc2.start(t);
-        osc1.stop(t + 0.6);
-        osc2.stop(t + 0.6);
+        osc1.stop(t + 0.5);
+        osc2.stop(t + 0.5);
         break;
       }
-      case "terminal": {
-        // Boot success chord
-        [523.25, 659.25, 783.99].forEach((freq, i) => {
-          const osc = this.ctx!.createOscillator();
+      case "supply": {
+        // Gold coins jingle / Treasure
+        for (let i = 0; i < 3; i++) {
+          const osc = this.ctx.createOscillator();
           osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, t + i * 0.05);
+          osc.frequency.setValueAtTime(2000 + (Math.random() * 500), t + i * 0.08);
           
-          const oscGain = this.ctx!.createGain();
-          oscGain.gain.setValueAtTime(0, t);
-          oscGain.gain.linearRampToValueAtTime(volume * 0.3, t + i * 0.05 + 0.1);
-          oscGain.gain.exponentialRampToValueAtTime(0.01, t + i * 0.05 + 0.8);
+          const oscGain = this.ctx.createGain();
+          oscGain.gain.setValueAtTime(0, t + i * 0.08);
+          oscGain.gain.linearRampToValueAtTime(volume * 0.2, t + i * 0.08 + 0.02);
+          oscGain.gain.exponentialRampToValueAtTime(0.01, t + i * 0.08 + 0.3);
           
           osc.connect(oscGain);
           oscGain.connect(gainNode);
-          osc.start(t + i * 0.05);
-          osc.stop(t + i * 0.05 + 1);
+          osc.start(t + i * 0.08);
+          osc.stop(t + i * 0.08 + 0.4);
+        }
+        break;
+      }
+      case "hazard": {
+        // Spike trap snap (harsh metal/wood clash)
+        const bufferSize = this.ctx.sampleRate * 0.3;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "highpass";
+        filter.frequency.value = 1000;
+
+        // Also add a thud
+        const osc = this.ctx.createOscillator();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(100, t);
+        osc.frequency.exponentialRampToValueAtTime(20, t + 0.1);
+
+        gainNode.gain.setValueAtTime(volume, t);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.3);
+
+        noise.connect(filter);
+        filter.connect(gainNode);
+        osc.connect(gainNode);
+
+        noise.start(t);
+        osc.start(t);
+        noise.stop(t + 0.3);
+        osc.stop(t + 0.3);
+        break;
+      }
+      case "terminal": {
+        // Ancient Shrine Chant (Angelic chord)
+        [440, 554.37, 659.25].forEach((freq) => { // A Major chord
+          const osc = this.ctx!.createOscillator();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          
+          const oscGain = this.ctx!.createGain();
+          oscGain.gain.setValueAtTime(0, t);
+          oscGain.gain.linearRampToValueAtTime(volume * 0.2, t + 0.5);
+          oscGain.gain.exponentialRampToValueAtTime(0.01, t + 2.0);
+          
+          osc.connect(oscGain);
+          oscGain.connect(gainNode);
+          osc.start(t);
+          osc.stop(t + 2.5);
         });
         break;
       }
       case "error": {
-        // Deep error buzz
+        // Dull wooden thud
         const osc = this.ctx.createOscillator();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(80, t);
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(60, t);
+        osc.frequency.exponentialRampToValueAtTime(20, t + 0.1);
         
-        gainNode.gain.setValueAtTime(volume * 0.5, t);
-        gainNode.gain.setValueAtTime(0, t + 0.15);
-        gainNode.gain.setValueAtTime(volume * 0.5, t + 0.2);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
+        gainNode.gain.setValueAtTime(volume * 0.8, t);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, t + 0.15);
 
         osc.connect(gainNode);
         osc.start(t);
-        osc.stop(t + 0.5);
+        osc.stop(t + 0.2);
         break;
       }
     }

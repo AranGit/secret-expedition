@@ -181,30 +181,30 @@ export default function Home() {
     <div className="landing-container">
       <div className="landing-bg-effect" />
       <h1 className="landing-title">Secret Expedition</h1>
-      <p className="landing-subtitle">Asymmetric Co-op • Strategy & Communications</p>
+      <p className="landing-subtitle">Medieval Dungeon Crawler • Asymmetric Co-op</p>
 
       <div className="flex justify-center mt-6 mb-2 relative z-10">
         <Link 
           href="/tutorial" 
           onClick={() => playSFX('ping')}
-          className="px-6 py-2 border border-cyan-500/30 bg-black/40 text-cyan-400 text-xs sm:text-sm tracking-widest uppercase hover:bg-cyan-500/10 transition-colors shadow-[0_0_10px_rgba(0,229,255,0.05)] rounded flex items-center gap-2"
+          className="px-6 py-2 border border-amber-700/30 bg-black/40 text-amber-400 text-xs sm:text-sm tracking-widest uppercase hover:bg-amber-500/10 transition-colors shadow-[0_0_10px_rgba(212,164,55,0.05)] rounded flex items-center gap-2"
         >
-          <span className="text-lg">📖</span> Mission Briefing
+          <span className="text-lg">📜</span> Quest Scroll
         </Link>
       </div>
 
       <div className="lobby-container">
         <div className="lobby-section">
           <div className="lobby-header">
-            <h2 className="lobby-title">Session Setup</h2>
-            <p className="lobby-desc">Create a new expedition or join an existing operation</p>
+            <h2 className="lobby-title">Tavern — Assemble Your Party</h2>
+            <p className="lobby-desc">Forge a new quest or join an existing adventure</p>
           </div>
 
           <div className="room-actions">
             <input
               type="text"
               className="input-room-code"
-              placeholder="Enter Room Code"
+              placeholder="Enter Quest Code"
               value={roomId}
               onChange={(e) => setRoomId(e.target.value.toUpperCase())}
               maxLength={8}
@@ -218,15 +218,15 @@ export default function Home() {
                   onClick={joinRoom} 
                   disabled={roomId.length < 3 || isConnecting}
                 >
-                  Join Room
+                  Join Quest
                 </button>
                 <button className="btn-lobby" onClick={generateRoom} disabled={isConnecting}>
-                  Create New
+                  Forge Quest
                 </button>
               </>
             ) : (
               <button className="btn-lobby" onClick={cancelRoom}>
-                Leave Room
+                Leave Quest
               </button>
             )}
           </div>
@@ -242,7 +242,7 @@ export default function Home() {
             <div className="room-status">
               <span className={`status-dot ${isConnecting ? '' : 'status-dot-active'}`} />
               <span>
-                {isConnecting ? 'Establishing Connection...' : `Connected to Room: ${activeRoomId} | Members: ${occupiedRoles.length}`}
+                {isConnecting ? 'Summoning party...' : `Tavern: ${activeRoomId} | Heroes: ${occupiedRoles.length}`}
               </span>
             </div>
           )}
@@ -253,9 +253,9 @@ export default function Home() {
           <div className={`role-card role-card-leader ${isRoleTaken('leader') ? 'role-card-disabled' : ''} ${currentRole === 'leader' ? 'role-card-selected' : ''}`}>
             {isRoleTaken('leader') && <span className="role-card-taken-badge">Occupied</span>}
             <span className="card-icon">🛡️</span>
-            <span className="card-role-name">Commander</span>
+            <span className="card-role-name">Knight</span>
             <p className="card-description">
-              You move the team but see nothing. Rely on your Specialists to guide you safely.
+              The brave warrior who leads the party through darkness. You march forward blind, trusting your allies to guide you.
             </p>
             {currentRole === 'leader' ? (
               <button className="btn-role-action btn-cancel" onClick={cancelRole}>Cancel</button>
@@ -267,10 +267,10 @@ export default function Home() {
           {/* Scout Card */}
           <div className={`role-card role-card-scout ${isRoleTaken('scout') ? 'role-card-disabled' : ''} ${currentRole === 'scout' ? 'role-card-selected' : ''}`}>
             {isRoleTaken('scout') && <span className="role-card-taken-badge">Occupied</span>}
-            <span className="card-icon">👁️</span>
-            <span className="card-role-name">Scout</span>
+            <span className="card-icon">🧙</span>
+            <span className="card-role-name">Wizard</span>
             <p className="card-description">
-              You see the hazards lurking in the maze. Signal the Leader before it&apos;s too late.
+              Your arcane sight reveals deadly traps lurking in the shadows. Warn the Knight before it&apos;s too late.
             </p>
             {currentRole === 'scout' ? (
               <button className="btn-role-action btn-cancel" onClick={cancelRole}>Cancel</button>
@@ -282,10 +282,10 @@ export default function Home() {
           {/* Hoarder Card */}
           <div className={`role-card role-card-hoarder ${isRoleTaken('hoarder') ? 'role-card-disabled' : ''} ${currentRole === 'hoarder' ? 'role-card-selected' : ''}`}>
             {isRoleTaken('hoarder') && <span className="role-card-taken-badge">Occupied</span>}
-            <span className="card-icon">🧭</span>
-            <span className="card-role-name">Hoarder</span>
+            <span className="card-icon">🗱️</span>
+            <span className="card-role-name">Rogue</span>
             <p className="card-description">
-              You see the hidden supply caches. Guide the team to resupply before oxygen runs out.
+              Your keen eyes spot hidden treasure chests. Guide the Knight to riches before the torchlight fades.
             </p>
             {currentRole === 'hoarder' ? (
               <button className="btn-role-action btn-cancel" onClick={cancelRole}>Cancel</button>
@@ -303,7 +303,7 @@ export default function Home() {
                onClick={startGame}
                disabled={!canStart}
              >
-               {canStart ? 'Missions Go! 🚀' : 'Waiting for Specialists...'}
+                {canStart ? 'Begin the Quest! ⚔️' : 'Awaiting party members...'}
              </button>
            </div>
         )}
@@ -312,7 +312,7 @@ export default function Home() {
            <div className="host-controls">
              <div className="ready-status">
                <span className="ready-icon">✓</span>
-               Ready! Waiting for Commander...
+                Ready! Awaiting the Knight...
              </div>
            </div>
         )}

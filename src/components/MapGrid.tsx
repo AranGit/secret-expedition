@@ -25,7 +25,7 @@ export default function MapGrid() {
     return (
       <div className="map-loading">
         <div className="loading-spinner" />
-        <p>Generating expedition map...</p>
+        <p>Conjuring the dungeon...</p>
       </div>
     );
   }
@@ -75,7 +75,7 @@ export default function MapGrid() {
                 {/* Exit marker */}
                 {isExitVisible && (
                   <div className="exit-marker" title="Exit">
-                    <span className="exit-icon">★</span>
+                    <span className="exit-icon">🏰</span>
                   </div>
                 )}
 
@@ -86,7 +86,7 @@ export default function MapGrid() {
 
                 {/* Ghost area when signal is weak. Hidden on walls to not spoil map. */}
                 {ghostEntities.length > 0 && isInterferenceActive && tile !== 'wall' && (
-                  <div className="ghost-overlay" title="Signal interference — approximate position">
+                  <div className="ghost-overlay" title="Raven link weak — approximate position">
                     <span className="ghost-icon">?</span>
                   </div>
                 )}
@@ -113,9 +113,9 @@ function EntityOverlay({ entity }: { entity: Entity }) {
   return (
     <div
       className={`entity-overlay ${isHazard ? 'entity-hazard' : isTerminal ? 'entity-terminal' : 'entity-supply'}`}
-      title={isHazard ? 'Hazard detected' : isTerminal ? 'Data Terminal' : 'Supply cache'}
+      title={isHazard ? 'Spike trap!' : isTerminal ? 'Ancient Shrine' : 'Treasure chest'}
     >
-      <span className="entity-icon">{isHazard ? '☠' : isTerminal ? '📡' : '◈'}</span>
+      <span className="entity-icon">{isHazard ? '⚔️' : isTerminal ? '🔮' : '💰'}</span>
     </div>
   );
 }
@@ -124,10 +124,10 @@ function SignalPing({ signal, currentRole }: { signal: Signal; currentRole: stri
   const isEncrypted = currentRole === 'leader' && !signal.isDecrypted;
 
   return (
-    <div className={`signal-ping ${isEncrypted ? 'signal-encrypted' : ''}`} title={isEncrypted ? 'Encrypted Signal' : signal.message}>
+    <div className={`signal-ping ${isEncrypted ? 'signal-encrypted' : ''}`} title={isEncrypted ? 'Sealed Scroll' : signal.message}>
       <div className="ping-wave" />
       <div className="ping-wave ping-wave-delay" />
-      <span className="ping-message">{isEncrypted ? '❓' : signal.message.charAt(0)}</span>
+      <span className="ping-message">{isEncrypted ? '📜' : signal.message.charAt(0)}</span>
     </div>
   );
 }

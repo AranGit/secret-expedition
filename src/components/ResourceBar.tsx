@@ -10,25 +10,25 @@ export default function ResourceBar() {
   return (
     <div className="resource-bar" id="resource-bar">
       <ResourceGauge
-        label="Oxygen"
+        label="Torch Light"
         value={oxygen}
         max={100}
         colorClass="resource-oxygen"
-        icon="🫧"
+        icon="🔥"
       />
       <ResourceGauge
-        label="Supplies"
+        label="Gold"
         value={supplies}
         max={100}
         colorClass="resource-supplies"
-        icon="📦"
+        icon="💰"
       />
       <ResourceGauge
-        label="Morale"
+        label="Courage"
         value={morale}
         max={100}
         colorClass="resource-morale"
-        icon="🔥"
+        icon="🛡️"
       />
       <div className="turn-counter">
         <span className="turn-label">Turn</span>

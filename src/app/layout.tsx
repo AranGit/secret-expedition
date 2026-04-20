@@ -1,30 +1,31 @@
 import type { Metadata } from "next";
-import { Orbitron, JetBrains_Mono, Inter } from "next/font/google";
+import { MedievalSharp, VT323, Silkscreen } from "next/font/google";
 import "./globals.css";
 import { AudioProvider } from "@/context/AudioContext";
 import { AudioSettings } from "@/components/AudioSettings";
 
-const orbitron = Orbitron({
+const medievalSharp = MedievalSharp({
   variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "700", "900"],
+  weight: ["400"],
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const vt323 = VT323({
   variable: "--font-mono",
+  subsets: ["latin"],
+  weight: ["400"],
+});
+
+const silkscreen = Silkscreen({
+  variable: "--font-body",
   subsets: ["latin"],
   weight: ["400", "700"],
 });
 
-const inter = Inter({
-  variable: "--font-body",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: "Secret Expedition — Asymmetric Co-op",
+  title: "Secret Expedition — Medieval Dungeon Crawler",
   description:
-    "Navigate your team through a maze. The Leader moves blind while Specialists see different layers of danger and treasure.",
+    "Lead your party through a cursed dungeon. The Knight moves blind while Specialists see different layers of danger and treasure.",
 };
 
 export default function RootLayout({
@@ -35,7 +36,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${orbitron.variable} ${jetbrainsMono.variable} ${inter.variable} h-full antialiased`}
+      className={`${medievalSharp.variable} ${vt323.variable} ${silkscreen.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <AudioProvider>

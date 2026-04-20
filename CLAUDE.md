@@ -12,7 +12,7 @@ Standard operating procedures and technical constraints for AI agents.
 - **Framework**: Next.js 16.2.4 (Turbopack enabled)
 - **State Management**: React Context + useReducer (Strict Dispatch Patterns)
 - **Networking**: Pusher (Real-time WebSockets) + BroadcastChannel (Local Fallback)
-- **Visuals**: Tailwind CSS 4 + Custom Vanilla CSS Design System
+- **Visuals**: Tailwind CSS 4 + Custom Medieval Pixel Art CSS Design System
 - **Audio**: Web Audio API (Synthetic, zero-asset generation)
 - **Algorithm**: ROT.js for procedural maze generation
 
@@ -28,7 +28,7 @@ Standard operating procedures and technical constraints for AI agents.
   - Asymmetric design; specialists have more data, commanders have movement permission.
 
 ## Evaluation Goals (Round 2 Brief)
-1.  **Creativity & Clarity**: Tactical Console aesthetic.
+1.  **Creativity & Clarity**: Medieval Pixel Art aesthetic.
 2.  **Leadership Connection**: Focus on delegation and stress management.
 3.  **AI Tool Usage**: Clear documentation of AI collaboration.
 4.  **Execution Quality**: High-performance, low-latency sync.

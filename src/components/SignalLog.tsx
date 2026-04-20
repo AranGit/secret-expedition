@@ -28,13 +28,13 @@ export default function SignalLog() {
   return (
     <div className="signal-log-container">
       <div className="signal-log-header">
-        <h3 className="signal-log-title">Incoming Communications</h3>
-        <span className="signal-count">{state.signals.length} Signals</span>
+        <h3 className="signal-log-title">Incoming Ravens</h3>
+        <span className="signal-count">{state.signals.length} Scrolls</span>
       </div>
 
       <div className="signal-log-body">
         {state.signals.length === 0 ? (
-          <div className="signal-empty">No incoming signals...</div>
+          <div className="signal-empty">No ravens have arrived...</div>
         ) : (
           state.signals.map((signal) => (
             <div
@@ -52,13 +52,13 @@ export default function SignalLog() {
                 </div>
               ) : (
                 <div className="signal-action">
-                  <span className="signal-hidden">❓ ENCRYPTED DATA</span>
+                  <span className="signal-hidden">📜 SEALED SCROLL</span>
                   <button
                     className="btn-decrypt"
                     onClick={() => handleDecrypt(signal.id)}
                     disabled={!canAfford}
                   >
-                    Decrypt ({DECRYPT_COST} AP)
+                    Break Seal ({DECRYPT_COST} SP)
                   </button>
                 </div>
               )}

@@ -47,9 +47,9 @@ export const ROLE_PERMISSIONS: Record<Role, RolePermissions> = {
 
 // ─── Role Styling ────────────────────────────────────────────
 export const ROLE_COLORS: Record<Role, { primary: string; glow: string; label: string }> = {
-  leader: { primary: '#00e5ff', glow: 'rgba(0,229,255,0.4)', label: 'Commander' },
-  scout: { primary: '#ff1744', glow: 'rgba(255,23,68,0.4)', label: 'Scout' },
-  hoarder: { primary: '#ffd740', glow: 'rgba(255,215,64,0.4)', label: 'Hoarder' },
+  leader: { primary: '#d4a437', glow: 'rgba(212,164,55,0.4)', label: 'Knight' },
+  scout: { primary: '#4a7fd4', glow: 'rgba(74,127,212,0.4)', label: 'Wizard' },
+  hoarder: { primary: '#4caf50', glow: 'rgba(76,175,80,0.4)', label: 'Rogue' },
 };
 
 // ─── Quick Signal Messages ───────────────────────────────────
@@ -62,27 +62,27 @@ export interface QuickSignalDef {
 
 export const QUICK_SIGNALS: Record<'common' | 'scout' | 'hoarder', QuickSignalDef[]> = {
   common: [
-    { id: 'wait', message: '✋ Wait...', icon: '✋', cost: 0 },
-    { id: 'roger', message: '✅ Roger!', icon: '✅', cost: 0 },
-    { id: 'negative', message: '❌ Negative!', icon: '❌', cost: 0 },
-    { id: 'nice', message: '👍 Nice!', icon: '👍', cost: 0 },
-    { id: 'go-north', message: '🧭 Go North!', icon: '↑', cost: 1 },
-    { id: 'go-south', message: '🧭 Go South!', icon: '↓', cost: 1 },
-    { id: 'go-east', message: '🧭 Go East!', icon: '→', cost: 1 },
-    { id: 'go-west', message: '🧭 Go West!', icon: '←', cost: 1 },
-    { id: 'exit-near', message: '🚪 Exit Nearby!', icon: '★', cost: 1 },
+    { id: 'wait', message: '✋ Hold!', icon: '✋', cost: 0 },
+    { id: 'roger', message: '⚔️ Aye!', icon: '⚔️', cost: 0 },
+    { id: 'negative', message: '🚫 Nay!', icon: '🚫', cost: 0 },
+    { id: 'nice', message: '🍺 Well done!', icon: '🍺', cost: 0 },
+    { id: 'go-north', message: '🧭 March North!', icon: '↑', cost: 1 },
+    { id: 'go-south', message: '🧭 March South!', icon: '↓', cost: 1 },
+    { id: 'go-east', message: '🧭 March East!', icon: '→', cost: 1 },
+    { id: 'go-west', message: '🧭 March West!', icon: '←', cost: 1 },
+    { id: 'exit-near', message: '🏰 Gate Nearby!', icon: '★', cost: 1 },
   ],
   scout: [
-    { id: 'danger-ahead', message: '⚠️ Danger Ahead!', icon: '↑', cost: 1 },
-    { id: 'danger-behind', message: '⚠️ Danger Behind!', icon: '↓', cost: 1 },
-    { id: 'danger-left', message: '⚠️ Danger Left!', icon: '←', cost: 1 },
-    { id: 'danger-right', message: '⚠️ Danger Right!', icon: '→', cost: 1 },
+    { id: 'danger-ahead', message: '⚔️ Foes Ahead!', icon: '↑', cost: 1 },
+    { id: 'danger-behind', message: '⚔️ Foes Behind!', icon: '↓', cost: 1 },
+    { id: 'danger-left', message: '⚔️ Foes Left!', icon: '←', cost: 1 },
+    { id: 'danger-right', message: '⚔️ Foes Right!', icon: '→', cost: 1 },
   ],
   hoarder: [
-    { id: 'supplies-near', message: '💰 Supplies Nearby!', icon: '◆', cost: 1 },
-    { id: 'supplies-ahead', message: '💰 Supplies Ahead!', icon: '↑', cost: 1 },
-    { id: 'supplies-left', message: '💰 Supplies Left!', icon: '←', cost: 1 },
-    { id: 'supplies-right', message: '💰 Supplies Right!', icon: '→', cost: 1 },
+    { id: 'supplies-near', message: '💰 Treasure Nearby!', icon: '◆', cost: 1 },
+    { id: 'supplies-ahead', message: '💰 Treasure Ahead!', icon: '↑', cost: 1 },
+    { id: 'supplies-left', message: '💰 Treasure Left!', icon: '←', cost: 1 },
+    { id: 'supplies-right', message: '💰 Treasure Right!', icon: '→', cost: 1 },
   ],
 };
 

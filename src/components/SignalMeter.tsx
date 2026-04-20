@@ -19,7 +19,7 @@ export default function SignalMeter() {
   return (
     <div className="signal-meter" id="signal-meter">
       <div className="signal-header">
-        <span className="signal-label">📡 Signal</span>
+        <span className="signal-label">🪶 Raven Link</span>
         <span className={`signal-pct ${getColor()}`}>{signalStrength}%</span>
       </div>
       <div className="signal-bars">
@@ -34,7 +34,7 @@ export default function SignalMeter() {
       {signalStrength < 70 && (
         <div className="signal-warning">
           <span className="warning-static">▓▒░</span>
-          <span className="warning-text">Interference detected</span>
+          <span className="warning-text">Ravens lost in the storm</span>
         </div>
       )}
     </div>
