@@ -13,7 +13,7 @@ interface AudioContextValue {
   stopBGM: () => void;
 }
 
-const AudioContext = createContext<AudioContextValue | null>(null);
+export const AudioContext = createContext<AudioContextValue | null>(null);
 
 export function AudioProvider({ children }: { children: React.ReactNode }) {
   const [bgmVolume, setBgmVolumeState] = useState<number>(() => {
