@@ -282,7 +282,7 @@ export default function Home() {
           {/* Hoarder Card */}
           <div className={`role-card role-card-hoarder ${isRoleTaken('hoarder') ? 'role-card-disabled' : ''} ${currentRole === 'hoarder' ? 'role-card-selected' : ''}`}>
             {isRoleTaken('hoarder') && <span className="role-card-taken-badge">Occupied</span>}
-            <span className="card-icon">🗱️</span>
+            <span className="card-icon">🗡️</span>
             <span className="card-role-name">Rogue</span>
             <p className="card-description">
               Your keen eyes spot hidden treasure chests. Guide the Knight to riches before the torchlight fades.
